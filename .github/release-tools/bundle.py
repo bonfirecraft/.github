@@ -1,3 +1,4 @@
+import posixpath
 import shutil
 import struct
 
@@ -32,7 +33,13 @@ def crate_payload(archive):
                         readme_file=package.get("readme") or None, readme=None, badges=manifest.get("badges", {}))
         if metadata["readme_file"]:
             require(isinstance(metadata["readme_file"], str), "Packaged readme must be a path")
-            metadata["readme"] = tar.extractfile(root + "/" + metadata["readme_file"]).read().decode()
+            require(not posixpath.isabs(metadata["readme_file"]), "Packaged readme must be a relative path inside the crate")
+            readme_path = posixpath.normpath(root + "/" + metadata["readme_file"])
+            require(readme_path.startswith(root + "/"), "Packaged readme must stay inside the crate")
+            metadata["readme_file"] = readme_path[len(root) + 1:]
+            member = tar.extractfile(readme_path)
+            require(member is not None, "Packaged readme must be a regular file in the crate")
+            metadata["readme"] = member.read().decode()
     encoded = json.dumps(metadata).encode()
     crate = archive.read_bytes()
     return metadata, struct.pack("<I", len(encoded)) + encoded + struct.pack("<I", len(crate)) + crate

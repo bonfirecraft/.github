@@ -1,9 +1,9 @@
 name: maven-build
 
-# Reusable build for BonfireTrunk Maven libraries, called from each library's
+# Reusable build for bonfirecraft Maven libraries, called from each library's
 # build.yml on pull requests. Runs with a read-only token and no secrets, so a
 # contributor's code cannot publish anything or reach the release keys.
-# BonfireTrunk artifacts that Maven Central does not have, such as snapshots or a
+# bonfirecraft artifacts that Maven Central does not have, such as snapshots or a
 # release Central has not accepted yet, are downloaded from GitHub Packages.
 on:
   workflow_call:
@@ -18,6 +18,7 @@ permissions: {}
 jobs:
   build:
     runs-on: ubuntu-26.04
+    timeout-minutes: 30
     permissions:
       contents: read
     steps:
@@ -77,12 +78,18 @@ jobs:
             </activeProfiles>
           </settings>
           EOF
-          # GitHub Packages serves only BonfireTrunk's own groupId; every other
+          # GitHub Packages serves only bonfirecraft's own groupId; every other
           # artifact must come from Central.
           mkdir -p "$RUNNER_TEMP/rrf"
           echo today.bonfire.oss > "$RUNNER_TEMP/rrf/groupId-github.txt"
 
+          set -f
+          extra_args=()
+          if [ -n "$ARGS" ]; then
+            read -ra extra_args <<< "$ARGS"
+          fi
+
           ./mvnw -B -ntp -s "$RUNNER_TEMP/settings.xml" \
             -Daether.remoteRepositoryFilter.groupId=true \
             -Daether.remoteRepositoryFilter.groupId.basedir="$RUNNER_TEMP/rrf" \
-            $ARGS
+            "${extra_args[@]}"

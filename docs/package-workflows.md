@@ -2,7 +2,7 @@
 
 These reusable workflows publish one public root Go module, npm package, or Rust crate. They are for ordinary single-package repositories, not monorepos or workspaces. Maven has its own contract in the [repository README](../README.md).
 
-Callers name the shared workflow by a release of this repository, such as `@v1.0.0`, never by a branch. [Versions](../README.md#versions) explains why and how versions are numbered.
+Callers name the shared workflow by a release of this repository, such as `@v2.0.0`, never by a branch. [Versions](../README.md#versions) explains why and how versions are numbered.
 
 ## Caller workflows
 
@@ -25,7 +25,7 @@ concurrency:
 
 jobs:
   build:
-    uses: BonfireTrunk/.github/.github/workflows/go-build.yml@v1.0.0
+    uses: bonfirecraft/.github/.github/workflows/go-build.yml@v2.0.0
 ```
 
 For npm, call `npm-build.yml`; it accepts the optional `node-version` input, which defaults to `24`. For Rust, call `rust-build.yml`; it accepts the optional `toolchain` input, which defaults to `stable`. The Rust build and release accept the same toolchains: `stable`, `beta`, `nightly`, a dated channel, or a numeric toolchain with a complete `X.Y.Z` version. The Rust build also runs `cargo package`, so packaging problems show up in the pull request instead of at release time.
@@ -46,7 +46,7 @@ jobs:
   release:
     permissions:
       contents: write
-    uses: BonfireTrunk/.github/.github/workflows/go-release.yml@v1.0.0
+    uses: bonfirecraft/.github/.github/workflows/go-release.yml@v2.0.0
     with:
       release-environment: release # default; replace only with another existing environment
 ```
@@ -58,7 +58,7 @@ For npm, use `npm-release.yml` and add `packages: write` and `id-token: write`:
       contents: write
       packages: write
       id-token: write
-    uses: BonfireTrunk/.github/.github/workflows/npm-release.yml@v1.0.0
+    uses: bonfirecraft/.github/.github/workflows/npm-release.yml@v2.0.0
     with:
       release-environment: release # default; replace only with another existing environment
 ```
@@ -69,7 +69,7 @@ For Rust, use `rust-release.yml` and add `id-token: write`:
     permissions:
       contents: write
       id-token: write
-    uses: BonfireTrunk/.github/.github/workflows/rust-release.yml@v1.0.0
+    uses: bonfirecraft/.github/.github/workflows/rust-release.yml@v2.0.0
     with:
       release-environment: release # default; replace only with another existing environment
 ```
@@ -106,7 +106,7 @@ The workflows refuse layouts they cannot publish safely:
 
 | Ecosystem | Required layout and identity |
 | :-- | :-- |
-| Go | One root `go.mod`, no `go.work`. Its module must be `github.com/<owner>/<repository>` for v0/v1, or the same path ending `/vN` for v2 and later, with the owner and repository spelled in the same case as on GitHub (for example `github.com/BonfireTrunk/example`). |
+| Go | One root `go.mod`, no `go.work`. Its module must be `github.com/<owner>/<repository>` for v0/v1, or the same path ending `/vN` for v2 and later, with the owner and repository spelled in the same case as on GitHub (for example `github.com/bonfirecraft/example`). |
 | npm | One root public `package.json`, no `workspaces`, and a committed `package-lock.json`. The package is scoped as `@<lowercase-github-owner>/<name>`, and both root version fields in the lockfile equal the manifest version. Its `repository` is exactly `https://github.com/<owner>/<repository>`, optionally with `.git` or `git+https://...git`; `publishConfig` is absent or exactly `{ "access": "public" }`. |
 | Rust | One root `Cargo.toml` with `[package]`, no workspace, and a committed `Cargo.lock`. The manifest permits `crates-io` publishing. Packaged dependencies must resolve from crates.io. Cargo artifact dependencies are unsupported. |
 
@@ -117,7 +117,7 @@ The caller repository must be public. Protect its default branch and release tag
 `go-release.yml` can attach files the repository builds, such as binaries and a checksum file, to the GitHub release. Set the optional `assets-command` input to a shell command:
 
 ```yaml
-    uses: BonfireTrunk/.github/.github/workflows/go-release.yml@v1.0.0
+    uses: bonfirecraft/.github/.github/workflows/go-release.yml@v2.0.0
     with:
       assets-command: ./scripts/release-assets.sh
 ```
@@ -187,7 +187,7 @@ Require review for changes to caller workflows, dependency locks, and build/pack
 
 Configure the npm package as a public package and configure a GitHub Actions trusted publisher in npmjs.com. npm's current documentation requires a GitHub-hosted runner, `id-token: write`, Node at least 22.14.0, and npm at least 11.5.1. The release workflow uses Node 24 and npm 12.2.2.
 
-npm adds trusted publishers from an existing package's settings page, so the first version of a new package needs a one-time manual publish. Create the npm organization for the scope first; for `BonfireTrunk` that is `bonfiretrunk`. Let the release workflow run: it publishes to GitHub Packages and creates the GitHub release, then fails at npmjs.com. Download `release-npm.zip` from that GitHub release, unzip it, and run `npm publish package.tgz --access public` with your own npm login, adding `--tag next` for a prerelease. Then configure the trusted publisher and rerun the release workflow; it confirms that npmjs.com holds the same bytes and finishes. Publishing anything other than that exact `package.tgz` under the release version makes the workflow refuse the version.
+npm adds trusted publishers from an existing package's settings page, so the first version of a new package needs a one-time manual publish. Create the npm organization for the `@bonfirecraft` scope first. Let the release workflow run: it publishes to GitHub Packages and creates the GitHub release, then fails at npmjs.com. Download `release-npm.zip` from that GitHub release, unzip it, and run `npm publish package.tgz --access public` with your own npm login, adding `--tag next` for a prerelease. Then configure the trusted publisher and rerun the release workflow; it confirms that npmjs.com holds the same bytes and finishes. Publishing anything other than that exact `package.tgz` under the release version makes the workflow refuse the version.
 
 Configure the trusted publisher with the caller repository owner and repository, caller workflow filename `release.yml`, and the exact environment name selected above. npm documents that when `workflow_call` invokes a workflow containing `npm publish`, validation checks the calling workflow's name. Configure `release.yml`, not `npm-release.yml`, before the first automated release. Enable direct `npm publish`; the workflow does not use `npm dist-tag` after publishing.
 
@@ -223,7 +223,7 @@ If a registry reports a partial or conflicting version, stop and investigate the
 
 ## Maintaining these workflows
 
-Release workflow YAML and `rust-build.yml` are generated from `.github/release-tools/`; do not hand-edit the generated files. The organization allows only GitHub-owned and BonfireTrunk actions, and GitHub rejects a whole workflow at startup when any `uses:` breaks that rule, even in a step that would be skipped. `test_release.py` checks that `go-release.yml`, `npm-release.yml` and `rust-build.yml` use only `actions/*`. `rust-release.yml` also uses `rust-lang/crates-io-auth-action`, which that policy does not allow. Install [actionlint](https://github.com/rhysd/actionlint) on your PATH (validated here with 1.7.12). actionlint 1.7.12 does not yet know GitHub's documented `concurrency.queue` key ([rhysd/actionlint#657](https://github.com/rhysd/actionlint/issues/657)), so the command ignores exactly that message. After changing a helper or renderer, run:
+Release workflow YAML and `rust-build.yml` are generated from `.github/release-tools/`; do not hand-edit the generated files. The organization allows only GitHub-owned and bonfirecraft actions, and GitHub rejects a whole workflow at startup when any `uses:` breaks that rule, even in a step that would be skipped. `test_release.py` checks that `go-release.yml`, `npm-release.yml` and `rust-build.yml` use only `actions/*`. `rust-release.yml` also uses `rust-lang/crates-io-auth-action`, which that policy does not allow. Install [actionlint](https://github.com/rhysd/actionlint) on your PATH (validated here with 1.7.12). actionlint 1.7.12 does not yet know GitHub's documented `concurrency.queue` key ([rhysd/actionlint#657](https://github.com/rhysd/actionlint/issues/657)), so the command ignores exactly that message. After changing a helper or renderer, run:
 
 ```bash
 python3 .github/release-tools/render.py

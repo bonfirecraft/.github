@@ -1,10 +1,10 @@
-# BonfireTrunk Contributor Agreement v1
+# bonfirecraft Contributor Agreement v1
 
 ## Individual Contributor Non-Exclusive License Agreement
 
 ## (including the Traditional Patent License OPTION)
 
-Thank you for your interest in contributing to the BonfireTrunk open source projects maintained by the person who controls the GitHub account venkata-kishore (GitHub user ID 61379748) ("We" or "Us").
+Thank you for your interest in contributing to the bonfirecraft open source projects maintained by the person who controls the GitHub account vakyakara (GitHub user ID 61379748) ("We" or "Us").
 
 The purpose of this contributor agreement ("Agreement") is to clarify and document the rights granted by contributors to Us. To make this document effective, please follow the instructions in Section "Acceptance" below.
 
@@ -22,11 +22,11 @@ if the Copyright in the Contribution is held by a Legal Entity and the Contribut
 
 **"Affiliate"** means any other Legal Entity that controls, is controlled by, or under common control with that Legal Entity.
 
-**"Contribution"** means any original work of authorship, including any original modifications or additions to an existing work of authorship, Submitted for inclusion into Material by You to Us, in which you own the Copyright.
+**"Contribution"** means any original work of authorship, including any original modifications or additions to an existing work of authorship, Submitted for inclusion into Material by You to Us, in which You own the Copyright.
 
 **"Copyright"** means all rights protecting works of authorship, including copyright, moral and neighboring rights, as appropriate, for the full term of their existence.
 
-**"Material"** means the software and/or documentation of the BonfireTrunk open source projects, published in the public repositories of the BonfireTrunk organization on GitHub (https://github.com/BonfireTrunk), that we make available to third parties.
+**"Material"** means the software and/or documentation of the bonfirecraft open source projects, published in the public repositories of the bonfirecraft organization on GitHub (https://github.com/bonfirecraft), that We make available to third parties.
 
 **"Submit"** means any act by which a Contribution is transferred to Us by You by means of tangible or intangible media, including but not limited to electronic mailing lists, source code control systems, and issue tracking systems, but excluding any transfer that is conspicuously marked or otherwise designated in writing by You as "Not a Contribution."
 
@@ -36,7 +36,7 @@ if the Copyright in the Contribution is held by a Legal Entity and the Contribut
 
 #### Copyright license to Us
 
-Subject to the terms and conditions of this Agreement, You hereby grant to Us a worldwide, royalty-free, NON-exclusive, perpetual and irrevocable (except as stated in Section "Term") license, with the right to transfer an unlimited number of non-exclusive licenses or to grant sublicenses to third parties, under the Copyright covering the Contribution to use the Contribution by all means, including, but not limited to:
+Subject to the terms and conditions of this Agreement, You hereby grant to Us a worldwide, royalty-free, NON-exclusive, perpetual and irrevocable license, with the right to transfer an unlimited number of non-exclusive licenses or to grant sublicenses to third parties, under the Copyright covering the Contribution to use the Contribution by all means, including, but not limited to:
 
 * publish the Contribution,
 * modify the Contribution,
@@ -46,7 +46,7 @@ Subject to the terms and conditions of this Agreement, You hereby grant to Us a 
 
 #### Outbound licensing
 
-We may license the Contribution, on its own or as part of any Material or other work, under any terms We choose, including open source, commercial and proprietary licenses. We have no obligation to make the Contribution or any Material available under any particular license, or to use the Contribution at all.
+We may license the Contribution, on its own or as part of any Material or other work, under any terms We choose, including open source, commercial and proprietary licenses. We have no obligation to make the Contribution or any Material available under any particular license, or to use the Contribution at all, and non-use of the Contribution shall not cause any license granted under this Agreement to lapse.
 
 #### Moral rights
 
@@ -102,7 +102,7 @@ You agree to notify Us of any facts or circumstances of which you become aware t
 
 ### Acceptance
 
-You accept this Agreement, for every Contribution You Submit in a pull request, by ticking the box "I have read and agree to the BonfireTrunk Contributor Agreement v1" in that pull request's description. Your GitHub account and the merged pull request serve as the record of Your acceptance. This version of the Agreement is permanently available at https://github.com/BonfireTrunk/.github/blob/cla-v1/CLA.md.
+You accept this Agreement, for every Contribution You Submit in a pull request, by ticking the box "I have read and agree to the bonfirecraft Contributor Agreement v1" in that pull request's description. Your GitHub account and the merged pull request serve as the record of Your acceptance. This version of the Agreement is permanently available at https://github.com/bonfirecraft/.github/blob/cla-v1/CLA.md.
 
 ---
 

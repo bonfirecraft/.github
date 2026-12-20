@@ -66,7 +66,8 @@ def prepare():
         name = package["name"]
         require(re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*", name), "Invalid crate name")
         require(package["version"] == value, "Cargo.toml version must equal the full release version")
-        require(package.get("publish") in (None, ["crates-io"]), "Crate must allow crates.io publishing")
+        publish = package.get("publish")
+        require(publish is None or publish is True or publish == ["crates-io"], "Crate must allow crates.io publishing")
         require(Path("Cargo.lock").is_file(), "Commit Cargo.lock for repeatable release builds")
     else:
         require(kind == "go", "Unsupported ecosystem")

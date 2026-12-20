@@ -77,8 +77,10 @@ class VersionTest(unittest.TestCase):
 
     def test_parses_squash_merge_release_title(self):
         self.assertEqual(TOOLS.release_title("Release 1.2 (#42)\n\nMerged body"), "1.2.0")
-        with self.assertRaisesRegex(ValueError, "Expected a squash-merge"):
-            TOOLS.release_title("release 1.2.0")
+        for invalid in ("release 1.2.0", "", "\n"):
+            with self.subTest(title=invalid):
+                with self.assertRaisesRegex(ValueError, "Expected a squash-merge"):
+                    TOOLS.release_title(invalid)
 
 
 class VersionKeyTest(unittest.TestCase):
@@ -92,14 +94,14 @@ class VersionKeyTest(unittest.TestCase):
 
 class NpmRepositoryTest(unittest.TestCase):
     def test_accepts_canonical_https_repository_forms(self):
-        expected = "https://github.com/BonfireTrunk/example"
+        expected = "https://github.com/bonfirecraft/example"
         packages = [
             {"repository": expected},
             {"repository": expected + ".git"},
             {"repository": "git+" + expected + ".git"},
             {"repository": {"type": "git", "url": expected}},
         ]
-        with patch.dict(os.environ, {"GITHUB_REPOSITORY": "BonfireTrunk/example"}, clear=True):
+        with patch.dict(os.environ, {"GITHUB_REPOSITORY": "bonfirecraft/example"}, clear=True):
             for package in packages:
                 with self.subTest(repository=package["repository"]):
                     TOOLS.check_npm_repository(package)
@@ -107,10 +109,10 @@ class NpmRepositoryTest(unittest.TestCase):
     def test_rejects_missing_or_mismatched_repository(self):
         packages = [
             {},
-            {"repository": "https://github.com/BonfireTrunk/another"},
-            {"repository": {"url": "https://github.com/BonfireTrunk/example", "directory": "packages/example"}},
+            {"repository": "https://github.com/bonfirecraft/another"},
+            {"repository": {"url": "https://github.com/bonfirecraft/example", "directory": "packages/example"}},
         ]
-        with patch.dict(os.environ, {"GITHUB_REPOSITORY": "BonfireTrunk/example"}, clear=True):
+        with patch.dict(os.environ, {"GITHUB_REPOSITORY": "bonfirecraft/example"}, clear=True):
             for package in packages:
                 with self.subTest(package=package):
                     with self.assertRaisesRegex(ValueError, "repository|root npm package"):
@@ -214,6 +216,48 @@ class PrepareTest(unittest.TestCase):
             self.assertEqual(github.call_args.args, ("/compare/release-commit...trunk",))
             tag_commit.assert_not_called()
 
+    def run_rust_prepare(self, publish_line):
+        with tempfile.TemporaryDirectory() as temporary:
+            temp = Path(temporary)
+            repo = temp / "repo"
+            runner_temp = temp / "runner"
+            repo.mkdir()
+            runner_temp.mkdir()
+            (repo / "CHANGELOG.md").write_text("# Changelog\n\n## [1.2.3] - 2026-11-05\n\n- Initial release\n")
+            (repo / "Cargo.toml").write_text(f'[package]\nname = "example-crate"\nversion = "1.2.3"\n{publish_line}\n')
+            (repo / "Cargo.lock").write_text("# lockfile\n")
+            event = temp / "event.json"
+            event.write_text(json.dumps({"repository": {"default_branch": "prime", "private": False}}))
+            output_file = temp / "output"
+            output_file.write_text("")
+            environment = {
+                "KIND": "rust",
+                "GITHUB_EVENT_NAME": "push",
+                "GITHUB_EVENT_PATH": str(event),
+                "GITHUB_OUTPUT": str(output_file),
+                "GITHUB_REF": "refs/heads/prime",
+                "GITHUB_SHA": "release-commit",
+                "RUNNER_TEMP": str(runner_temp),
+            }
+            with contextlib.chdir(repo), patch.dict(os.environ, environment, clear=True), \
+                    patch.object(TOOLS, "run", side_effect=["release-commit", "Release 1.2.3", "Release 1.2.3"]), \
+                    patch.object(TOOLS, "github", return_value={"merge_base_commit": {"sha": "release-commit"}}), \
+                    patch.object(TOOLS, "tag_commit", return_value=None), \
+                    patch.object(TOOLS, "published_release", return_value=None):
+                TOOLS.prepare()
+            return json.loads((runner_temp / "release-bundle" / "metadata.json").read_text())
+
+    def test_rust_prepare_allows_publish_true_omitted_or_crates_io_and_rejects_others(self):
+        for publish_line in ("", "publish = true", 'publish = ["crates-io"]'):
+            with self.subTest(publish_line=publish_line):
+                metadata = self.run_rust_prepare(publish_line)
+                self.assertEqual(metadata["name"], "example-crate")
+                self.assertEqual(metadata["version"], "1.2.3")
+        for publish_line in ("publish = false", "publish = []", 'publish = ["other"]', 'publish = ["crates-io", "other"]'):
+            with self.subTest(publish_line=publish_line):
+                with self.assertRaisesRegex(ValueError, "Crate must allow crates.io publishing"):
+                    self.run_rust_prepare(publish_line)
+
 
 class BundleTest(unittest.TestCase):
     def make_npm_bundle(self, directory):
@@ -308,7 +352,7 @@ class ReleaseAssetsTest(unittest.TestCase):
             (temp / "release-bundle" / "notes.md").write_text("- Release\n")
             TOOLS.write_json(temp / "release-bundle" / "metadata.json", {
                 "kind": "go", "sha": "release-commit", "version": "1.2.3", "tag": "v1.2.3",
-                "name": "github.com/BonfireTrunk/example"})
+                "name": "github.com/bonfirecraft/example"})
             with patch.dict(os.environ, {"RUNNER_TEMP": temporary, "RELEASE_ASSETS": "true"}, clear=True):
                 TOOLS.bundle()
             metadata = json.loads((temp / "release-bundle" / "metadata.json").read_text())
@@ -324,7 +368,7 @@ class ReleaseAssetsTest(unittest.TestCase):
             (temp / "release-bundle" / "notes.md").write_text("- Release\n")
             TOOLS.write_json(temp / "release-bundle" / "metadata.json", {
                 "kind": "go", "sha": "release-commit", "version": "1.2.3", "tag": "v1.2.3",
-                "name": "github.com/BonfireTrunk/example"})
+                "name": "github.com/bonfirecraft/example"})
             for flag in (None, "false"):
                 with self.subTest(flag=flag), patch.dict(os.environ, {"RUNNER_TEMP": temporary, **({"RELEASE_ASSETS": flag} if flag else {})}, clear=True):
                     TOOLS.bundle()
@@ -350,13 +394,17 @@ class ReleaseAssetsTest(unittest.TestCase):
 
 
 class CratePayloadTest(unittest.TestCase):
-    def write_crate(self, directory, manifest):
+    def write_crate(self, directory, manifest, extra_files=None):
         archive = directory / "example-crate-1.2.3.crate"
         content = io.BytesIO()
         with TOOLS.tarfile.open(fileobj=content, mode="w:gz") as tar:
             entry = TOOLS.tarfile.TarInfo("example-crate-1.2.3/Cargo.toml")
             entry.size = len(manifest)
             tar.addfile(entry, io.BytesIO(manifest))
+            for rel_path, data in (extra_files or {}).items():
+                file_entry = TOOLS.tarfile.TarInfo("example-crate-1.2.3/" + rel_path)
+                file_entry.size = len(data)
+                tar.addfile(file_entry, io.BytesIO(data))
         archive.write_bytes(content.getvalue())
         return archive
 
@@ -406,6 +454,20 @@ dependency = { version = "1.0", %s }
             with self.subTest(field=field), tempfile.TemporaryDirectory() as temporary:
                 archive = self.write_crate(Path(temporary), template % (field.encode() + b" = " + value.encode()))
                 with self.assertRaisesRegex(ValueError, "artifact dependencies are not supported"):
+                    TOOLS.crate_payload(archive)
+
+    def test_normalizes_relative_readme_path_and_rejects_escaping_paths(self):
+        manifest = b'[package]\nname = "example-crate"\nversion = "1.2.3"\nreadme = "./README.md"\n'
+        with tempfile.TemporaryDirectory() as temporary:
+            archive = self.write_crate(Path(temporary), manifest, {"README.md": b"# Example\n"})
+            metadata, _ = TOOLS.crate_payload(archive)
+            self.assertEqual(metadata["readme_file"], "README.md")
+            self.assertEqual(metadata["readme"], "# Example\n")
+        for bad_readme in ("../README.md", "/README.md", "."):
+            with self.subTest(readme=bad_readme), tempfile.TemporaryDirectory() as temporary:
+                bad_manifest = f'[package]\nname = "example-crate"\nversion = "1.2.3"\nreadme = "{bad_readme}"\n'.encode()
+                archive = self.write_crate(Path(temporary), bad_manifest, {"README.md": b"# Example\n"})
+                with self.assertRaisesRegex(ValueError, "Packaged readme"):
                     TOOLS.crate_payload(archive)
 
 
@@ -465,7 +527,7 @@ class RenderTest(unittest.TestCase):
                 self.assertNotIn("install_bun", RENDER.render(kind))
 
     def test_go_npm_and_rust_build_workflows_use_only_github_owned_actions(self):
-        # The organization allows only GitHub-owned and BonfireTrunk actions, and GitHub
+        # The organization allows only GitHub-owned and bonfirecraft actions, and GitHub
         # rejects a whole workflow at startup for any other uses:, even in a skipped step.
         workflows = {"go-release": RENDER.render("go"), "npm-release": RENDER.render("npm"),
                      "rust-build": RENDER.render_rust_build()}
@@ -602,7 +664,7 @@ class BunTest(unittest.TestCase):
 
 class PublishTest(unittest.TestCase):
     def npm_metadata(self):
-        return {"name": "@bonfiretrunk/example", "version": "1.2.3"}
+        return {"name": "@bonfirecraft/example", "version": "1.2.3"}
 
     def test_npm_publish_skips_when_exact_registry_integrity_exists(self):
         with patch.object(TOOLS, "registry_matches", return_value=True), \
@@ -611,8 +673,8 @@ class PublishTest(unittest.TestCase):
         run.assert_not_called()
 
     def packument(self, integrity, tags=None):
-        return {"name": "@bonfiretrunk/example", "dist-tags": tags or {},
-                "versions": {"1.2.3": {"name": "@bonfiretrunk/example", "version": "1.2.3",
+        return {"name": "@bonfirecraft/example", "dist-tags": tags or {},
+                "versions": {"1.2.3": {"name": "@bonfirecraft/example", "version": "1.2.3",
                                        "dist": {"integrity": integrity}}}}
 
     def test_npm_registry_reads_the_package_document_that_github_packages_serves(self):
@@ -621,8 +683,8 @@ class PublishTest(unittest.TestCase):
             integrity = "sha512-" + TOOLS.base64.b64encode(TOOLS.hashlib.sha512(b"expected npm archive").digest()).decode()
             with patch.object(TOOLS, "request", return_value=self.packument(integrity)) as request:
                 self.assertTrue(TOOLS.registry_matches(self.npm_metadata(), "https://npm.pkg.github.com", "token"))
-            request.assert_called_once_with("https://npm.pkg.github.com/%40bonfiretrunk%2Fexample", token="token", missing=True)
-            for document in (None, {"name": "@bonfiretrunk/example", "versions": {}}):
+            request.assert_called_once_with("https://npm.pkg.github.com/%40bonfirecraft%2Fexample", token="token", missing=True)
+            for document in (None, {"name": "@bonfirecraft/example", "versions": {}}):
                 with self.subTest(document=document), patch.object(TOOLS, "request", return_value=document):
                     self.assertFalse(TOOLS.registry_matches(self.npm_metadata(), "https://npm.pkg.github.com", "token"))
 
@@ -632,14 +694,14 @@ class PublishTest(unittest.TestCase):
             with patch.object(TOOLS, "request", return_value=self.packument("sha512-different")):
                 with self.assertRaisesRegex(ValueError, "different bytes or no SHA-512 integrity"):
                     TOOLS.registry_matches(self.npm_metadata(), "https://registry.npmjs.org")
-            with patch.object(TOOLS, "request", return_value={"name": "@bonfiretrunk/other", "versions": {}}):
+            with patch.object(TOOLS, "request", return_value={"name": "@bonfirecraft/other", "versions": {}}):
                 with self.assertRaisesRegex(ValueError, "another package identity"):
                     TOOLS.registry_matches(self.npm_metadata(), "https://registry.npmjs.org")
 
     def test_npm_publish_rejects_newer_existing_channel_before_subprocess(self):
         cases = (
-            ({"name": "@bonfiretrunk/example", "version": "1.2.3"}, "latest", "1.2.4"),
-            ({"name": "@bonfiretrunk/example", "version": "1.2.3-rc.1"}, "next", "1.2.3-rc.2"),
+            ({"name": "@bonfirecraft/example", "version": "1.2.3"}, "latest", "1.2.4"),
+            ({"name": "@bonfirecraft/example", "version": "1.2.3-rc.1"}, "next", "1.2.3-rc.2"),
         )
         for metadata, channel, existing in cases:
             with self.subTest(channel=channel, existing=existing), \
@@ -648,7 +710,7 @@ class PublishTest(unittest.TestCase):
                     patch.object(TOOLS.subprocess, "run") as run:
                 with self.assertRaisesRegex(ValueError, "move npm " + channel + " backwards"):
                     TOOLS.npm_publish(metadata, "https://registry.npmjs.org")
-                self.assertEqual(request.call_args.args[0], "https://registry.npmjs.org/%40bonfiretrunk%2Fexample")
+                self.assertEqual(request.call_args.args[0], "https://registry.npmjs.org/%40bonfirecraft%2Fexample")
                 run.assert_not_called()
 
     def test_npm_publish_waits_briefly_after_a_rejected_publish(self):
@@ -679,6 +741,26 @@ class PublishTest(unittest.TestCase):
                 TOOLS.cargo_publish(metadata)
         self.assertEqual(matches.call_count, 1 + 2)
 
+    def test_cargo_publish_sends_raw_authorization_token_without_bearer_prefix(self):
+        metadata = {"name": "example-crate", "version": "1.2.3"}
+        captured = []
+
+        def fake_urlopen(req, timeout=60):
+            captured.append(req)
+            return RegistryResponse(b'{"crate":{"id":"example-crate"}}')
+
+        with tempfile.TemporaryDirectory() as temporary, contextlib.chdir(temporary), \
+                patch.dict(os.environ, {"CARGO_REGISTRY_TOKEN": "cio_secret_token"}, clear=True), \
+                patch.object(TOOLS, "cargo_matches", side_effect=[False, True]), \
+                patch.object(TOOLS.urllib.request, "urlopen", side_effect=fake_urlopen):
+            crate = b"crate bytes"
+            info = json.dumps({"name": "example-crate", "vers": "1.2.3"}).encode()
+            Path("package.crate").write_bytes(crate)
+            Path("upload.bin").write_bytes(struct.pack("<I", len(info)) + info + struct.pack("<I", len(crate)) + crate)
+            TOOLS.cargo_publish(metadata)
+        self.assertEqual(len(captured), 1)
+        self.assertEqual(captured[0].get_header("Authorization"), "cio_secret_token")
+
     def test_cargo_registry_accepts_exact_checksum_and_rejects_conflict_or_yank(self):
         metadata = {"name": "example-crate", "version": "1.2.3"}
         with tempfile.TemporaryDirectory() as temporary, contextlib.chdir(temporary):
@@ -697,25 +779,25 @@ class PublishTest(unittest.TestCase):
                     TOOLS.cargo_matches(metadata)
 
     def test_go_proxy_info_escapes_uppercase_path_and_requires_matching_origin(self):
-        metadata = {"name": "github.com/BonfireTrunk/Example", "tag": "v1.2.3", "sha": "release-commit"}
+        metadata = {"name": "github.com/bonfirecraft/Example", "tag": "v1.2.3", "sha": "release-commit"}
         response = {"Version": "v1.2.3", "Origin": {"Hash": "release-commit"}}
         with patch.object(TOOLS, "request", return_value=response) as request:
             self.assertEqual(TOOLS.go_proxy_info(metadata), response)
         request.assert_called_once_with(
-            "https://proxy.golang.org/github.com/!bonfire!trunk/!example/@v/v1.2.3.info",
+            "https://proxy.golang.org/github.com/bonfirecraft/!example/@v/v1.2.3.info",
             missing=True,
         )
 
     def test_go_proxy_known_reads_only_the_version_list(self):
-        metadata = {"name": "github.com/BonfireTrunk/Example", "tag": "v1.2.3", "sha": "release-commit"}
+        metadata = {"name": "github.com/bonfirecraft/Example", "tag": "v1.2.3", "sha": "release-commit"}
         for listing, known in ((b"v1.2.2\nv1.2.3\n", True), (b"v1.2.30\n", False), (b"", False), (None, False)):
             with self.subTest(listing=listing), patch.object(TOOLS, "request", return_value=listing) as request:
                 self.assertEqual(TOOLS.go_proxy_known(metadata), known)
             request.assert_called_once_with(
-                "https://proxy.golang.org/github.com/!bonfire!trunk/!example/@v/list", missing=True, raw=True)
+                "https://proxy.golang.org/github.com/bonfirecraft/!example/@v/list", missing=True, raw=True)
 
     def test_go_proxy_info_allows_missing_but_rejects_another_version_or_origin(self):
-        metadata = {"name": "github.com/BonfireTrunk/Example", "tag": "v1.2.3", "sha": "release-commit"}
+        metadata = {"name": "github.com/bonfirecraft/Example", "tag": "v1.2.3", "sha": "release-commit"}
         with patch.object(TOOLS, "request", return_value=None):
             self.assertIsNone(TOOLS.go_proxy_info(metadata))
         for response, message in (
@@ -734,7 +816,7 @@ class PublishTest(unittest.TestCase):
         return {"tag": "v1.2.3", "sha": "release-commit", "version": "1.2.3"}, archive
 
     def run_ensure_release(self, temporary, archive, metadata, github, uploaded=None):
-        environment = {"GITHUB_REPOSITORY": "BonfireTrunk/example", "GH_TOKEN": "token"}
+        environment = {"GITHUB_REPOSITORY": "bonfirecraft/example", "GH_TOKEN": "token"}
         with patch.dict(os.environ, environment, clear=True), contextlib.chdir(temporary), \
                 patch.object(TOOLS, "tag_commit", return_value="release-commit"), \
                 patch.object(TOOLS, "github", github), \
@@ -744,7 +826,7 @@ class PublishTest(unittest.TestCase):
 
     def draft(self, assets=()):
         return {"id": 7, "draft": True, "prerelease": False, "tag_name": "v1.2.3", "assets": list(assets),
-                "upload_url": "https://uploads.github.com/repos/BonfireTrunk/example/releases/7/assets{?name,label}"}
+                "upload_url": "https://uploads.github.com/repos/bonfirecraft/example/releases/7/assets{?name,label}"}
 
     def test_ensure_github_release_attaches_the_bundle_to_a_draft_before_publishing(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -756,7 +838,7 @@ class PublishTest(unittest.TestCase):
             self.assertTrue(github.call_args_list[2].kwargs["data"]["draft"])
             self.assertEqual(github.call_args_list[2].kwargs["data"]["target_commitish"], "release-commit")
             self.assertEqual(request.call_args.args[0],
-                             "https://uploads.github.com/repos/BonfireTrunk/example/releases/7/assets?name=release-npm.zip")
+                             "https://uploads.github.com/repos/bonfirecraft/example/releases/7/assets?name=release-npm.zip")
             self.assertEqual(request.call_args.kwargs["data"], b"release bundle")
             self.assertEqual(github.call_args_list[3].args, ("/releases/7",))
             self.assertEqual(github.call_args_list[3].kwargs["data"], {"draft": False, "make_latest": "legacy"})
@@ -793,7 +875,7 @@ class PublishTest(unittest.TestCase):
         def uploaded(url, **kwargs):
             return {"name": TOOLS.urllib.parse.unquote(url.split("?name=", 1)[1]),
                     "digest": "sha256:" + TOOLS.hashlib.sha256(kwargs["data"]).hexdigest()}
-        environment = {"GITHUB_REPOSITORY": "BonfireTrunk/example", "GH_TOKEN": "token"}
+        environment = {"GITHUB_REPOSITORY": "bonfirecraft/example", "GH_TOKEN": "token"}
         with patch.dict(os.environ, environment, clear=True), contextlib.chdir(temporary), \
                 patch.object(TOOLS, "tag_commit", return_value="release-commit"), \
                 patch.object(TOOLS, "github", github), \
@@ -862,7 +944,7 @@ class PublishTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             metadata, archive = self.release_fixture(temporary)
             assets = self.asset_fixture(temporary, metadata, {"tool.tar.gz": b"binary"})
-            environment = {"GITHUB_REPOSITORY": "BonfireTrunk/example", "GH_TOKEN": "token"}
+            environment = {"GITHUB_REPOSITORY": "bonfirecraft/example", "GH_TOKEN": "token"}
             responses = [{"digest": "sha256:" + TOOLS.digest(archive)}, {"name": "tool.tar.gz.renamed"}]
             with patch.dict(os.environ, environment, clear=True), contextlib.chdir(temporary), \
                     patch.object(TOOLS, "tag_commit", return_value="release-commit"), \
@@ -900,6 +982,24 @@ class RequestTest(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, r"HTTP 400; check access"):
                 TOOLS.request("https://crates.io/api/v1/crates/new", method="PUT", data=b"x", detail=True)
 
+    def test_tolerates_null_errors_field_in_detail_response(self):
+        with patch.object(TOOLS.urllib.request, "urlopen", side_effect=self.http_error(b'{"errors": null}')):
+            with self.assertRaisesRegex(RuntimeError, r"HTTP 400; check access"):
+                TOOLS.request("https://crates.io/api/v1/crates/new", method="PUT", data=b"x", detail=True)
+
+    def test_request_uses_bearer_scheme_by_default_and_allows_override(self):
+        captured = []
+
+        def fake_urlopen(req, timeout=60):
+            captured.append(req)
+            return RegistryResponse(b"{}")
+
+        with patch.object(TOOLS.urllib.request, "urlopen", side_effect=fake_urlopen):
+            TOOLS.request("https://api.github.com/test", token="gh_tok")
+            TOOLS.request("https://crates.io/api/v1/crates/new", token="cio_tok", auth_scheme="")
+        self.assertEqual(captured[0].get_header("Authorization"), "Bearer gh_tok")
+        self.assertEqual(captured[1].get_header("Authorization"), "cio_tok")
+
 
 class NpmBundleTest(unittest.TestCase):
     def test_bundles_the_single_archive_from_the_pack_directory(self):
@@ -908,17 +1008,17 @@ class NpmBundleTest(unittest.TestCase):
             (temp / "release-bundle").mkdir()
             (temp / "npm-pack").mkdir()
             content = io.BytesIO()
-            manifest = json.dumps({"name": "@bonfiretrunk/example", "version": "1.2.3",
-                                   "repository": "https://github.com/BonfireTrunk/example"}).encode()
+            manifest = json.dumps({"name": "@bonfirecraft/example", "version": "1.2.3",
+                                   "repository": "https://github.com/bonfirecraft/example"}).encode()
             with TOOLS.tarfile.open(fileobj=content, mode="w:gz") as tar:
                 entry = TOOLS.tarfile.TarInfo("package/package.json")
                 entry.size = len(manifest)
                 tar.addfile(entry, io.BytesIO(manifest))
-            (temp / "npm-pack" / "bonfiretrunk-example-1.2.3.tgz").write_bytes(content.getvalue())
+            (temp / "npm-pack" / "bonfirecraft-example-1.2.3.tgz").write_bytes(content.getvalue())
             (temp / "release-bundle" / "notes.md").write_text("- Release\n")
             TOOLS.write_json(temp / "release-bundle" / "metadata.json", {
-                "kind": "npm", "sha": "release-commit", "version": "1.2.3", "tag": "v1.2.3", "name": "@bonfiretrunk/example"})
-            environment = {"RUNNER_TEMP": temporary, "GITHUB_REPOSITORY": "BonfireTrunk/example"}
+                "kind": "npm", "sha": "release-commit", "version": "1.2.3", "tag": "v1.2.3", "name": "@bonfirecraft/example"})
+            environment = {"RUNNER_TEMP": temporary, "GITHUB_REPOSITORY": "bonfirecraft/example"}
             with patch.dict(os.environ, environment, clear=True):
                 TOOLS.bundle()
             self.assertEqual((temp / "release-bundle" / "package.tgz").read_bytes(), content.getvalue())

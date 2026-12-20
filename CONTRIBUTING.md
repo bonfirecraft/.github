@@ -1,12 +1,12 @@
 # Contributing
 
-Thanks for helping improve a Bonfire Trunk project. This guide applies to every public repository in the [BonfireTrunk](https://github.com/BonfireTrunk) organization unless the repository has its own `CONTRIBUTING.md`.
+Thanks for helping improve a Bonfire Craft project. This guide applies to every public repository in the [bonfirecraft](https://github.com/bonfirecraft) organization unless the repository has its own `CONTRIBUTING.md`.
 
 ## Before you start
 
 - **Bugs:** open an issue with the bug report form. A small example that reproduces the problem helps more than anything else.
 - **New features or bigger changes:** open an issue first, so we can agree on the approach before you spend time on code.
-- **Security vulnerabilities:** never in public issues or pull requests. Follow the [security policy](https://github.com/BonfireTrunk/.github/blob/prime/SECURITY.md).
+- **Security vulnerabilities:** never in public issues or pull requests. Follow the [security policy](https://github.com/bonfirecraft/.github/blob/prime/SECURITY.md).
 
 ## Making a change
 
@@ -24,7 +24,7 @@ Leave the project's version alone unless its README says otherwise. The maintain
 
 ## Contributor Agreement
 
-Every pull request needs the box for the [BonfireTrunk Contributor Agreement v1](https://github.com/BonfireTrunk/.github/blob/cla-v1/CLA.md) ticked in its description. The `cla` check stays red until it is.
+Every pull request needs the box for the [bonfirecraft Contributor Agreement v1](https://github.com/bonfirecraft/.github/blob/cla-v1/CLA.md) ticked in its description. The `cla` check stays red until it is.
 
 In short, you keep the copyright in your work and give the maintainer a broad license to use it, including under other licenses, open source or proprietary. Please read the agreement itself; its text is what counts.
 
@@ -35,4 +35,4 @@ In short, you keep the copyright in your work and give the maintainer a broad li
 
 ## Code of conduct
 
-Everyone taking part follows the [code of conduct](https://github.com/BonfireTrunk/.github/blob/prime/CODE_OF_CONDUCT.md).
+Everyone taking part follows the [code of conduct](https://github.com/bonfirecraft/.github/blob/prime/CODE_OF_CONDUCT.md).
