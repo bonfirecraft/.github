@@ -111,7 +111,7 @@ def ensure_github_release(metadata, archive, assets=None):
 def cargo_matches(metadata):
     name = metadata["name"].lower()
     path = "1/" + name if len(name) == 1 else "2/" + name if len(name) == 2 else "3/" + name[0] + "/" + name if len(name) == 3 else name[:2] + "/" + name[2:4] + "/" + name
-    req = urllib.request.Request("https://index.crates.io/" + path, headers={"User-Agent": "BonfireTrunk-release-workflows"})
+    req = urllib.request.Request("https://index.crates.io/" + path, headers={"User-Agent": "bonfirecraft-release-workflows"})
     try:
         with urllib.request.urlopen(req, timeout=60) as response:
             entries = [json.loads(line) for line in response.read().splitlines()]
@@ -140,8 +140,9 @@ def cargo_publish(metadata):
     attempts = 12
     try:
         result = request("https://crates.io/api/v1/crates/new", token=os.environ["CARGO_REGISTRY_TOKEN"],
-                         method="PUT", data=payload, content_type="application/octet-stream", detail=True)
-        require(not result.get("errors"), "crates.io rejected the upload: " + "; ".join(str(e.get("detail", "")) for e in result["errors"])[:500])
+                         method="PUT", data=payload, content_type="application/octet-stream", detail=True, auth_scheme="")
+        errors = (result or {}).get("errors") or []
+        require(not errors, "crates.io rejected the upload: " + "; ".join(str(e.get("detail", "")) for e in errors)[:500])
     except RuntimeError as exc:
         error = str(exc)
         print(error)

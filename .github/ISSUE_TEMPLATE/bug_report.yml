@@ -7,7 +7,7 @@ body:
       value: |
         Thanks for taking the time to report this. Please search the existing issues first.
 
-        Found a security vulnerability? Do not report it here; follow the [security policy](https://github.com/BonfireTrunk/.github/blob/prime/SECURITY.md) instead.
+        Found a security vulnerability? Do not report it here; follow the [security policy](https://github.com/bonfirecraft/.github/blob/prime/SECURITY.md) instead.
   - type: input
     id: version
     attributes:

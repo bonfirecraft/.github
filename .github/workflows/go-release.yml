@@ -97,7 +97,7 @@ jobs:
 
 
           def release_title(title):
-              title = re.sub(r" \(#\d+\)$", "", title.splitlines()[0])
+              title = re.sub(r" \(#\d+\)$", "", (title.splitlines() or [""])[0])
               require(title.startswith("Release "), "Expected a squash-merge commit titled Release X.Y.Z")
               return version(title[len("Release "):], shorthand=True)
 
@@ -122,10 +122,10 @@ jobs:
               return subprocess.check_output(args, text=True, **kwargs).strip()
 
 
-          def request(url, token=None, method="GET", data=None, missing=False, content_type="application/json", raw=False, detail=False):
-              headers = {"Accept": "application/json", "User-Agent": "BonfireTrunk-release-workflows"}
+          def request(url, token=None, method="GET", data=None, missing=False, content_type="application/json", raw=False, detail=False, auth_scheme="Bearer "):
+              headers = {"Accept": "application/json", "User-Agent": "bonfirecraft-release-workflows"}
               if token:
-                  headers["Authorization"] = "Bearer " + token
+                  headers["Authorization"] = auth_scheme + token
               if data is not None:
                   headers["Content-Type"] = content_type
                   if not isinstance(data, bytes):
@@ -142,9 +142,11 @@ jobs:
                   if detail:
                       # Only for registries whose error bodies carry validation messages, never credentials.
                       try:
-                          errors = json.loads(error.read()).get("errors", [])
-                          reason = ": " + "; ".join(str(e.get("detail", "")) for e in errors)[:500]
-                      except (ValueError, AttributeError):
+                          errors = json.loads(error.read()).get("errors") or []
+                          details = "; ".join(str(e.get("detail", "")) for e in errors)[:500]
+                          if details:
+                              reason = ": " + details
+                      except (ValueError, AttributeError, TypeError):
                           pass
                   failure = RuntimeError(f"{method} {urllib.parse.urlsplit(url).hostname} returned HTTP {error.code}{reason}; check access and service status")
                   failure.status = error.code
@@ -289,7 +291,8 @@ jobs:
                   name = package["name"]
                   require(re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*", name), "Invalid crate name")
                   require(package["version"] == value, "Cargo.toml version must equal the full release version")
-                  require(package.get("publish") in (None, ["crates-io"]), "Crate must allow crates.io publishing")
+                  publish = package.get("publish")
+                  require(publish is None or publish is True or publish == ["crates-io"], "Crate must allow crates.io publishing")
                   require(Path("Cargo.lock").is_file(), "Commit Cargo.lock for repeatable release builds")
               else:
                   require(kind == "go", "Unsupported ecosystem")
@@ -363,7 +366,7 @@ jobs:
 
 
           def release_title(title):
-              title = re.sub(r" \(#\d+\)$", "", title.splitlines()[0])
+              title = re.sub(r" \(#\d+\)$", "", (title.splitlines() or [""])[0])
               require(title.startswith("Release "), "Expected a squash-merge commit titled Release X.Y.Z")
               return version(title[len("Release "):], shorthand=True)
 
@@ -388,10 +391,10 @@ jobs:
               return subprocess.check_output(args, text=True, **kwargs).strip()
 
 
-          def request(url, token=None, method="GET", data=None, missing=False, content_type="application/json", raw=False, detail=False):
-              headers = {"Accept": "application/json", "User-Agent": "BonfireTrunk-release-workflows"}
+          def request(url, token=None, method="GET", data=None, missing=False, content_type="application/json", raw=False, detail=False, auth_scheme="Bearer "):
+              headers = {"Accept": "application/json", "User-Agent": "bonfirecraft-release-workflows"}
               if token:
-                  headers["Authorization"] = "Bearer " + token
+                  headers["Authorization"] = auth_scheme + token
               if data is not None:
                   headers["Content-Type"] = content_type
                   if not isinstance(data, bytes):
@@ -408,9 +411,11 @@ jobs:
                   if detail:
                       # Only for registries whose error bodies carry validation messages, never credentials.
                       try:
-                          errors = json.loads(error.read()).get("errors", [])
-                          reason = ": " + "; ".join(str(e.get("detail", "")) for e in errors)[:500]
-                      except (ValueError, AttributeError):
+                          errors = json.loads(error.read()).get("errors") or []
+                          details = "; ".join(str(e.get("detail", "")) for e in errors)[:500]
+                          if details:
+                              reason = ": " + details
+                      except (ValueError, AttributeError, TypeError):
                           pass
                   failure = RuntimeError(f"{method} {urllib.parse.urlsplit(url).hostname} returned HTTP {error.code}{reason}; check access and service status")
                   failure.status = error.code
@@ -617,7 +622,7 @@ jobs:
 
 
           def release_title(title):
-              title = re.sub(r" \(#\d+\)$", "", title.splitlines()[0])
+              title = re.sub(r" \(#\d+\)$", "", (title.splitlines() or [""])[0])
               require(title.startswith("Release "), "Expected a squash-merge commit titled Release X.Y.Z")
               return version(title[len("Release "):], shorthand=True)
 
@@ -642,10 +647,10 @@ jobs:
               return subprocess.check_output(args, text=True, **kwargs).strip()
 
 
-          def request(url, token=None, method="GET", data=None, missing=False, content_type="application/json", raw=False, detail=False):
-              headers = {"Accept": "application/json", "User-Agent": "BonfireTrunk-release-workflows"}
+          def request(url, token=None, method="GET", data=None, missing=False, content_type="application/json", raw=False, detail=False, auth_scheme="Bearer "):
+              headers = {"Accept": "application/json", "User-Agent": "bonfirecraft-release-workflows"}
               if token:
-                  headers["Authorization"] = "Bearer " + token
+                  headers["Authorization"] = auth_scheme + token
               if data is not None:
                   headers["Content-Type"] = content_type
                   if not isinstance(data, bytes):
@@ -662,9 +667,11 @@ jobs:
                   if detail:
                       # Only for registries whose error bodies carry validation messages, never credentials.
                       try:
-                          errors = json.loads(error.read()).get("errors", [])
-                          reason = ": " + "; ".join(str(e.get("detail", "")) for e in errors)[:500]
-                      except (ValueError, AttributeError):
+                          errors = json.loads(error.read()).get("errors") or []
+                          details = "; ".join(str(e.get("detail", "")) for e in errors)[:500]
+                          if details:
+                              reason = ": " + details
+                      except (ValueError, AttributeError, TypeError):
                           pass
                   failure = RuntimeError(f"{method} {urllib.parse.urlsplit(url).hostname} returned HTTP {error.code}{reason}; check access and service status")
                   failure.status = error.code
@@ -741,6 +748,7 @@ jobs:
               check_asset_names(list(metadata.get("assets", {})), kind)
               return metadata
 
+          import posixpath
           import shutil
           import struct
 
@@ -775,7 +783,13 @@ jobs:
                                   readme_file=package.get("readme") or None, readme=None, badges=manifest.get("badges", {}))
                   if metadata["readme_file"]:
                       require(isinstance(metadata["readme_file"], str), "Packaged readme must be a path")
-                      metadata["readme"] = tar.extractfile(root + "/" + metadata["readme_file"]).read().decode()
+                      require(not posixpath.isabs(metadata["readme_file"]), "Packaged readme must be a relative path inside the crate")
+                      readme_path = posixpath.normpath(root + "/" + metadata["readme_file"])
+                      require(readme_path.startswith(root + "/"), "Packaged readme must stay inside the crate")
+                      metadata["readme_file"] = readme_path[len(root) + 1:]
+                      member = tar.extractfile(readme_path)
+                      require(member is not None, "Packaged readme must be a regular file in the crate")
+                      metadata["readme"] = member.read().decode()
               encoded = json.dumps(metadata).encode()
               crate = archive.read_bytes()
               return metadata, struct.pack("<I", len(encoded)) + encoded + struct.pack("<I", len(crate)) + crate
@@ -886,7 +900,7 @@ jobs:
 
 
           def release_title(title):
-              title = re.sub(r" \(#\d+\)$", "", title.splitlines()[0])
+              title = re.sub(r" \(#\d+\)$", "", (title.splitlines() or [""])[0])
               require(title.startswith("Release "), "Expected a squash-merge commit titled Release X.Y.Z")
               return version(title[len("Release "):], shorthand=True)
 
@@ -911,10 +925,10 @@ jobs:
               return subprocess.check_output(args, text=True, **kwargs).strip()
 
 
-          def request(url, token=None, method="GET", data=None, missing=False, content_type="application/json", raw=False, detail=False):
-              headers = {"Accept": "application/json", "User-Agent": "BonfireTrunk-release-workflows"}
+          def request(url, token=None, method="GET", data=None, missing=False, content_type="application/json", raw=False, detail=False, auth_scheme="Bearer "):
+              headers = {"Accept": "application/json", "User-Agent": "bonfirecraft-release-workflows"}
               if token:
-                  headers["Authorization"] = "Bearer " + token
+                  headers["Authorization"] = auth_scheme + token
               if data is not None:
                   headers["Content-Type"] = content_type
                   if not isinstance(data, bytes):
@@ -931,9 +945,11 @@ jobs:
                   if detail:
                       # Only for registries whose error bodies carry validation messages, never credentials.
                       try:
-                          errors = json.loads(error.read()).get("errors", [])
-                          reason = ": " + "; ".join(str(e.get("detail", "")) for e in errors)[:500]
-                      except (ValueError, AttributeError):
+                          errors = json.loads(error.read()).get("errors") or []
+                          details = "; ".join(str(e.get("detail", "")) for e in errors)[:500]
+                          if details:
+                              reason = ": " + details
+                      except (ValueError, AttributeError, TypeError):
                           pass
                   failure = RuntimeError(f"{method} {urllib.parse.urlsplit(url).hostname} returned HTTP {error.code}{reason}; check access and service status")
                   failure.status = error.code
@@ -1123,7 +1139,7 @@ jobs:
           def cargo_matches(metadata):
               name = metadata["name"].lower()
               path = "1/" + name if len(name) == 1 else "2/" + name if len(name) == 2 else "3/" + name[0] + "/" + name if len(name) == 3 else name[:2] + "/" + name[2:4] + "/" + name
-              req = urllib.request.Request("https://index.crates.io/" + path, headers={"User-Agent": "BonfireTrunk-release-workflows"})
+              req = urllib.request.Request("https://index.crates.io/" + path, headers={"User-Agent": "bonfirecraft-release-workflows"})
               try:
                   with urllib.request.urlopen(req, timeout=60) as response:
                       entries = [json.loads(line) for line in response.read().splitlines()]
@@ -1152,8 +1168,9 @@ jobs:
               attempts = 12
               try:
                   result = request("https://crates.io/api/v1/crates/new", token=os.environ["CARGO_REGISTRY_TOKEN"],
-                                   method="PUT", data=payload, content_type="application/octet-stream", detail=True)
-                  require(not result.get("errors"), "crates.io rejected the upload: " + "; ".join(str(e.get("detail", "")) for e in result["errors"])[:500])
+                                   method="PUT", data=payload, content_type="application/octet-stream", detail=True, auth_scheme="")
+                  errors = (result or {}).get("errors") or []
+                  require(not errors, "crates.io rejected the upload: " + "; ".join(str(e.get("detail", "")) for e in errors)[:500])
               except RuntimeError as exc:
                   error = str(exc)
                   print(error)

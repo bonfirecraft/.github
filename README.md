@@ -1,14 +1,15 @@
-# BonfireTrunk/.github
+# bonfirecraft/.github
 
-Organization-wide defaults for [BonfireTrunk](https://github.com/BonfireTrunk) repositories. GitHub uses each file here for any repository that has no file of its own.
+Organization-wide defaults for [bonfirecraft](https://github.com/bonfirecraft) repositories. GitHub uses each file here for any repository that has no file of its own.
 
 | Path | Purpose |
 | :-- | :-- |
-| [`profile/README.md`](profile/README.md) | The organization profile shown at github.com/BonfireTrunk |
+| [`profile/README.md`](profile/README.md) | The organization profile shown at github.com/bonfirecraft |
+| [`assets/`](assets) | Organization logo assets (SVG and PNG, transparent and dark) |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | How to contribute |
 | [`SECURITY.md`](SECURITY.md) | How to report a vulnerability privately |
 | [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) | Contributor Covenant 2.1 |
-| [`CLA.md`](CLA.md) | BonfireTrunk Contributor Agreement v1, permanently available at tag `cla-v1` |
+| [`CLA.md`](CLA.md) | bonfirecraft Contributor Agreement v1, permanently available at tag `cla-v1` |
 | [`pull_request_template.md`](pull_request_template.md) | Default pull request description, with the agreement checkbox |
 | [`.github/ISSUE_TEMPLATE/`](.github/ISSUE_TEMPLATE) | Issue forms for bugs, feature requests and questions |
 | [`.github/workflows/cla-check.yml`](.github/workflows/cla-check.yml) | Reusable workflow that checks the agreement box on pull requests |
@@ -43,7 +44,7 @@ concurrency:
 
 jobs:
   build:
-    uses: BonfireTrunk/.github/.github/workflows/maven-build.yml@v1.0.0
+    uses: bonfirecraft/.github/.github/workflows/maven-build.yml@v2.0.0
 ```
 
 `.github/workflows/release.yml`:
@@ -67,7 +68,7 @@ jobs:
     permissions:
       contents: write
       packages: write
-    uses: BonfireTrunk/.github/.github/workflows/maven-release.yml@v1.0.0
+    uses: bonfirecraft/.github/.github/workflows/maven-release.yml@v2.0.0
     secrets:
       CENTRAL_USERNAME: ${{ secrets.CENTRAL_USERNAME }}
       CENTRAL_TOKEN: ${{ secrets.CENTRAL_TOKEN }}
@@ -88,7 +89,7 @@ permissions: {}
 
 jobs:
   cla:
-    uses: BonfireTrunk/.github/.github/workflows/cla-check.yml@v1.0.0
+    uses: bonfirecraft/.github/.github/workflows/cla-check.yml@v2.0.0
 ```
 
 A release is a pull request titled `Release X.Y.Z` that sets that version in `pom.xml` and adds a `## [X.Y.Z] - YYYY-MM-DD` section to `CHANGELOG.md`. Merging it builds and signs the release once, publishes it to GitHub Packages, creates the tag `vX.Y.Z` with its GitHub release, and then uploads it to Maven Central. If the Maven Central step fails, for example because the organization is over Central's monthly publishing limits, re-run the failed job or run the release workflow on the tag later; the run skips whatever is already done. Maven Central is where users get the library; GitHub Packages requires a token even to download public packages. The library also needs the Maven Wrapper (`./mvnw`) and access to the four release secrets, which are organization secrets limited to selected repositories.
@@ -101,7 +102,7 @@ A pull request whose title starts with `Snapshot:` (for example `Snapshot: Add a
 
 A release resolves from Maven Central alone and fails early if it depends on a SNAPSHOT, so a published library never depends on something its users cannot download. Before releasing a library that was built against another library's snapshot, release that library and switch to its release version.
 
-To use snapshots locally, add a `github` server with a personal access token (classic) that has `read:packages`, and the `https://maven.pkg.github.com/BonfireTrunk/*` repository, to `~/.m2/settings.xml`.
+To use snapshots locally, add a `github` server with a personal access token (classic) that has `read:packages`, and the `https://maven.pkg.github.com/bonfirecraft/*` repository, to `~/.m2/settings.xml`.
 
 ## Go, npm and Rust packages
 
@@ -109,9 +110,9 @@ The non-Maven workflows have a separate, intentionally strict release contract f
 
 ## Versions
 
-Callers name a shared workflow by a release of this repository, for example `maven-build.yml@v1.0.0`. The examples use `v1.0.0`; use the newest version on the [releases page](https://github.com/BonfireTrunk/.github/releases). Never name `prime` or another branch: every merge here would then change what runs in every caller's release job, which holds that repository's publishing secrets and tokens, without a review in the caller.
+Callers name a shared workflow by a release of this repository, for example `maven-build.yml@v2.0.0`. The examples use `v2.0.0`; use the newest version on the [releases page](https://github.com/bonfirecraft/.github/releases). Never name `prime` or another branch: every merge here would then change what runs in every caller's release job, which holds that repository's publishing secrets and tokens, without a review in the caller.
 
-This repository has GitHub's immutable releases turned on. Once a version is published, its tag cannot be moved or deleted while the release exists, and if the release is deleted its tag name can never be used again. So `@v1.0.0` always runs the same code, or fails. A tag without a published release has no such protection, so use only versions listed as releases. Dependabot version updates for the `github-actions` ecosystem offer newer versions to a caller as pull requests.
+This repository has GitHub's immutable releases turned on. Once a version is published, its tag cannot be moved or deleted while the release exists, and if the release is deleted its tag name can never be used again. So `@v2.0.0` always runs the same code, or fails. A tag without a published release has no such protection, so use only versions listed as releases. Dependabot version updates for the `github-actions` ecosystem offer newer versions to a caller as pull requests.
 
 | Part | Raised when | Example |
 | :-- | :-- | :-- |
@@ -122,7 +123,7 @@ This repository has GitHub's immutable releases turned on. Once a version is pub
 To publish a version, merge the change into `prime`, then create the release from that merge commit:
 
 ```bash
-gh release create v1.1.0 --repo BonfireTrunk/.github --target <merge-commit-sha> --generate-notes
+gh release create v2.1.0 --repo bonfirecraft/.github --target <merge-commit-sha> --generate-notes
 ```
 
 Changes that touch no workflow, such as the profile or the issue templates, need no version: GitHub reads those files from `prime`.

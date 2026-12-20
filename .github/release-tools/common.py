@@ -32,7 +32,7 @@ def version(value, shorthand=False):
 
 
 def release_title(title):
-    title = re.sub(r" \(#\d+\)$", "", title.splitlines()[0])
+    title = re.sub(r" \(#\d+\)$", "", (title.splitlines() or [""])[0])
     require(title.startswith("Release "), "Expected a squash-merge commit titled Release X.Y.Z")
     return version(title[len("Release "):], shorthand=True)
 
@@ -57,10 +57,10 @@ def run(*args, **kwargs):
     return subprocess.check_output(args, text=True, **kwargs).strip()
 
 
-def request(url, token=None, method="GET", data=None, missing=False, content_type="application/json", raw=False, detail=False):
-    headers = {"Accept": "application/json", "User-Agent": "BonfireTrunk-release-workflows"}
+def request(url, token=None, method="GET", data=None, missing=False, content_type="application/json", raw=False, detail=False, auth_scheme="Bearer "):
+    headers = {"Accept": "application/json", "User-Agent": "bonfirecraft-release-workflows"}
     if token:
-        headers["Authorization"] = "Bearer " + token
+        headers["Authorization"] = auth_scheme + token
     if data is not None:
         headers["Content-Type"] = content_type
         if not isinstance(data, bytes):
@@ -77,9 +77,11 @@ def request(url, token=None, method="GET", data=None, missing=False, content_typ
         if detail:
             # Only for registries whose error bodies carry validation messages, never credentials.
             try:
-                errors = json.loads(error.read()).get("errors", [])
-                reason = ": " + "; ".join(str(e.get("detail", "")) for e in errors)[:500]
-            except (ValueError, AttributeError):
+                errors = json.loads(error.read()).get("errors") or []
+                details = "; ".join(str(e.get("detail", "")) for e in errors)[:500]
+                if details:
+                    reason = ": " + details
+            except (ValueError, AttributeError, TypeError):
                 pass
         failure = RuntimeError(f"{method} {urllib.parse.urlsplit(url).hostname} returned HTTP {error.code}{reason}; check access and service status")
         failure.status = error.code

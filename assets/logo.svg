@@ -1,0 +1,347 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" fill="none">
+  <defs>
+    <!-- ================= 3D BRACKET GRADIENTS ================= -->
+    <!-- Cool metallic outer bevel base -->
+    <linearGradient id="bracketBevelBase" x1="256" y1="184" x2="256" y2="328" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#98AABE"/>
+      <stop offset="36%" stop-color="#62758B"/>
+      <stop offset="72%" stop-color="#3A495C"/>
+      <stop offset="100%" stop-color="#222D3B"/>
+    </linearGradient>
+
+    <!-- Cool metallic specular highlight on upper-outer bevel (away from fire) -->
+    <linearGradient id="bracketTopBevel" x1="256" y1="183" x2="256" y2="256" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#DEE7F2" stop-opacity="0.70"/>
+      <stop offset="52%" stop-color="#A1B3C7" stop-opacity="0.26"/>
+      <stop offset="100%" stop-color="#64748B" stop-opacity="0"/>
+    </linearGradient>
+
+    <!-- Raised brushed metallic front face (cool blue-slate steel) -->
+    <linearGradient id="bracketFace" x1="256" y1="187" x2="256" y2="325" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#A8B9CD"/>
+      <stop offset="34%" stop-color="#8093A9"/>
+      <stop offset="70%" stop-color="#5A6C82"/>
+      <stop offset="100%" stop-color="#404F63"/>
+    </linearGradient>
+
+    <!-- Subtle top-edge brushed catchlight on front face -->
+    <linearGradient id="bracketFaceSheen" x1="256" y1="187" x2="256" y2="254" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E4ECF5" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#94A3B8" stop-opacity="0"/>
+    </linearGradient>
+
+    <!-- Physically accurate radial firelight centered on flame axis (256, 256) -->
+    <!-- Illuminates ONLY the inner-facing concave bevels & inner tips, fading smoothly into cool slate toward the outer apexes -->
+    <radialGradient id="firelightBevel" cx="256" cy="256" r="144" gradientUnits="userSpaceOnUse">
+      <stop offset="56%" stop-color="#FEF3C7"/>
+      <stop offset="68%" stop-color="#FDBA74"/>
+      <stop offset="79%" stop-color="#F97316"/>
+      <stop offset="90%" stop-color="#C2410C" stop-opacity="0.62"/>
+      <stop offset="96%" stop-color="#7C2D12" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#334155" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Focused warm specular glint along the inner bevel ridge -->
+    <radialGradient id="firelightSpec" cx="256" cy="256" r="134" gradientUnits="userSpaceOnUse">
+      <stop offset="62%" stop-color="#FFFBEB" stop-opacity="0.92"/>
+      <stop offset="76%" stop-color="#FDE047" stop-opacity="0.82"/>
+      <stop offset="88%" stop-color="#FB923C" stop-opacity="0.38"/>
+      <stop offset="100%" stop-color="#EA580C" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Smooth feathered firelight wrap on the fire-facing edge of the rounded tips -->
+    <linearGradient id="firelightTipFadeLT" x1="158" y1="185" x2="173" y2="207" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FB923C" stop-opacity="0"/>
+      <stop offset="46%" stop-color="#FB923C" stop-opacity="0.48"/>
+      <stop offset="100%" stop-color="#FDE68A" stop-opacity="0.92"/>
+    </linearGradient>
+    <linearGradient id="firelightTipFadeLB" x1="158" y1="327" x2="173" y2="305" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FB923C" stop-opacity="0"/>
+      <stop offset="46%" stop-color="#FB923C" stop-opacity="0.48"/>
+      <stop offset="100%" stop-color="#FDE68A" stop-opacity="0.92"/>
+    </linearGradient>
+    <linearGradient id="firelightTipFadeRT" x1="354" y1="185" x2="339" y2="207" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FB923C" stop-opacity="0"/>
+      <stop offset="46%" stop-color="#FB923C" stop-opacity="0.48"/>
+      <stop offset="100%" stop-color="#FDE68A" stop-opacity="0.92"/>
+    </linearGradient>
+    <linearGradient id="firelightTipFadeRB" x1="354" y1="327" x2="339" y2="305" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FB923C" stop-opacity="0"/>
+      <stop offset="46%" stop-color="#FB923C" stop-opacity="0.48"/>
+      <stop offset="100%" stop-color="#FDE68A" stop-opacity="0.92"/>
+    </linearGradient>
+
+    <!-- Soft warm ambient firelight bounce on inner edge of metallic front face -->
+    <radialGradient id="firelightBounce" cx="256" cy="256" r="134" gradientUnits="userSpaceOnUse">
+      <stop offset="58%" stop-color="#FB923C" stop-opacity="0.21"/>
+      <stop offset="82%" stop-color="#EA580C" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#475569" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Exact chevron outer silhouette clip paths (half-width 13.5, 45-deg arms, crisp inner V) -->
+    <clipPath id="clipLeftOuter">
+      <path d="M150.45 188.45 A13.5 13.5 0 0 1 169.55 207.55 L121.09 256 L169.55 304.45 A13.5 13.5 0 0 1 150.45 323.55 L92.45 265.55 A13.5 13.5 0 0 1 92.45 246.45 Z"/>
+    </clipPath>
+    <clipPath id="clipRightOuter">
+      <path d="M361.55 188.45 A13.5 13.5 0 0 0 342.45 207.55 L390.91 256 L342.45 304.45 A13.5 13.5 0 0 0 361.55 323.55 L419.55 265.55 A13.5 13.5 0 0 0 419.55 246.45 Z"/>
+    </clipPath>
+
+    <!-- ================= FLAME GRADIENTS ================= -->
+    <linearGradient id="flankLeftGrad" x1="210" y1="180" x2="196" y2="344" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F05E0D"/>
+      <stop offset="48%" stop-color="#CE3F09"/>
+      <stop offset="100%" stop-color="#8C2307"/>
+    </linearGradient>
+
+    <linearGradient id="flankRightGrad" x1="302" y1="194" x2="316" y2="344" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F05E0D"/>
+      <stop offset="48%" stop-color="#CE3F09"/>
+      <stop offset="100%" stop-color="#8C2307"/>
+    </linearGradient>
+
+    <linearGradient id="mainFlame" x1="256" y1="138" x2="256" y2="346" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF8C21"/>
+      <stop offset="35%" stop-color="#F97316"/>
+      <stop offset="72%" stop-color="#EA580C"/>
+      <stop offset="100%" stop-color="#C2410C"/>
+    </linearGradient>
+
+    <linearGradient id="ribbonLeftS" x1="242" y1="142" x2="252" y2="346" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FDE047" stop-opacity="0.92"/>
+      <stop offset="34%" stop-color="#FBBF24" stop-opacity="0.80"/>
+      <stop offset="72%" stop-color="#F59E0B" stop-opacity="0.58"/>
+      <stop offset="100%" stop-color="#EA580C" stop-opacity="0.38"/>
+    </linearGradient>
+
+    <linearGradient id="ribbonRightWave" x1="264" y1="174" x2="296" y2="344" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FDE047" stop-opacity="0.56"/>
+      <stop offset="45%" stop-color="#F59E0B" stop-opacity="0.48"/>
+      <stop offset="100%" stop-color="#EA580C" stop-opacity="0.18"/>
+    </linearGradient>
+
+    <linearGradient id="innerYellowOuter" x1="256" y1="224" x2="256" y2="347" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FEF08A"/>
+      <stop offset="48%" stop-color="#FDE047"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+
+    <linearGradient id="innerYellowVeil" x1="256" y1="230" x2="256" y2="347" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FEF9C3" stop-opacity="0.72"/>
+      <stop offset="62%" stop-color="#FDE047" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#FACC15" stop-opacity="0.12"/>
+    </linearGradient>
+
+    <!-- Soft even luminous cream heart glow -->
+    <radialGradient id="coreCreamHeart" cx="256" cy="332" r="70" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFDF4"/>
+      <stop offset="48%" stop-color="#FEF9C3"/>
+      <stop offset="82%" stop-color="#FEF08A"/>
+      <stop offset="100%" stop-color="#FDE047"/>
+    </radialGradient>
+
+    <!-- Foreground cradling split-base petals -->
+    <linearGradient id="cradleLeft" x1="184" y1="244" x2="246" y2="372" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#EA580C"/>
+      <stop offset="22%" stop-color="#FF8516"/>
+      <stop offset="56%" stop-color="#E6520B"/>
+      <stop offset="84%" stop-color="#BA340A"/>
+      <stop offset="100%" stop-color="#922206"/>
+    </linearGradient>
+
+    <linearGradient id="cradleRight" x1="328" y1="244" x2="266" y2="372" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#EA580C"/>
+      <stop offset="22%" stop-color="#FF8516"/>
+      <stop offset="56%" stop-color="#E6520B"/>
+      <stop offset="84%" stop-color="#BA340A"/>
+      <stop offset="100%" stop-color="#922206"/>
+    </linearGradient>
+
+    <!-- Tapered sunlit inner ridge highlight along cradling petals -->
+    <linearGradient id="cradleRim" x1="256" y1="238" x2="256" y2="366" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FDBA74" stop-opacity="0.16"/>
+      <stop offset="28%" stop-color="#FDE68A" stop-opacity="0.88"/>
+      <stop offset="68%" stop-color="#FDBA74" stop-opacity="0.62"/>
+      <stop offset="100%" stop-color="#C2410C" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- ================= LEFT 3D BEVELED BRACKET < ================= -->
+  <g clip-path="url(#clipLeftOuter)">
+    <!-- Cool metallic outer bevel base -->
+    <path d="M150.45 188.45 A13.5 13.5 0 0 1 169.55 207.55 L121.09 256 L169.55 304.45 A13.5 13.5 0 0 1 150.45 323.55 L92.45 265.55 A13.5 13.5 0 0 1 92.45 246.45 Z"
+          fill="url(#bracketBevelBase)"/>
+
+    <!-- Smooth cool upper-outer bevel sheen (strictly outer-facing, away from fire) -->
+    <path d="M84 256 L154 180 L168 186 L112 256 Z"
+          fill="url(#bracketTopBevel)"/>
+
+    <!-- Warm firelight ONLY on the inner-facing concave bevels -->
+    <path d="M169.55 207.55 L121.09 256 L169.55 304.45 L162 311 L113 256 L162 201 Z"
+          fill="url(#firelightBevel)"/>
+
+    <!-- Smooth feathered warm firelight wrapping onto the fire-facing side of the rounded tips -->
+    <path d="M158 184 L176 196 L176 211 L162 206 Z" fill="url(#firelightTipFadeLT)"/>
+    <path d="M158 328 L176 316 L176 301 L162 306 Z" fill="url(#firelightTipFadeLB)"/>
+
+    <!-- Focused warm specular glint along inner chamfer ridge (no blunt end-dots) -->
+    <path d="M168.4 206.4 L119.8 256 L168.4 305.6"
+          stroke="url(#firelightSpec)" stroke-width="2.4" stroke-linecap="butt" stroke-linejoin="miter"/>
+
+    <!-- Raised brushed metallic front face (inset 3.3px from outer silhouette) -->
+    <path d="M152.79 190.79 A10.2 10.2 0 0 1 167.21 205.21 L116.43 256 L167.21 306.79 A10.2 10.2 0 0 1 152.79 321.21 L94.79 263.21 A10.2 10.2 0 0 1 94.79 248.79 Z"
+          fill="url(#bracketFace)"/>
+
+    <!-- Subtle cool brushed sheen on upper face -->
+    <path d="M152.79 190.79 A10.2 10.2 0 0 1 167.21 205.21 L116.43 256 L167.21 306.79 A10.2 10.2 0 0 1 152.79 321.21 L94.79 263.21 A10.2 10.2 0 0 1 94.79 248.79 Z"
+          fill="url(#bracketFaceSheen)"/>
+
+    <!-- Delicate warm firelight bounce kissing inner side of front face -->
+    <path d="M152.79 190.79 A10.2 10.2 0 0 1 167.21 205.21 L116.43 256 L167.21 306.79 A10.2 10.2 0 0 1 152.79 321.21 L94.79 263.21 A10.2 10.2 0 0 1 94.79 248.79 Z"
+          fill="url(#firelightBounce)"/>
+  </g>
+
+  <!-- ================= RIGHT 3D BEVELED BRACKET > (EXACT MIRROR) ================= -->
+  <g clip-path="url(#clipRightOuter)">
+    <!-- Cool metallic outer bevel base -->
+    <path d="M361.55 188.45 A13.5 13.5 0 0 0 342.45 207.55 L390.91 256 L342.45 304.45 A13.5 13.5 0 0 0 361.55 323.55 L419.55 265.55 A13.5 13.5 0 0 0 419.55 246.45 Z"
+          fill="url(#bracketBevelBase)"/>
+
+    <!-- Smooth cool upper-outer bevel sheen (exact mirror) -->
+    <path d="M428 256 L358 180 L344 186 L400 256 Z"
+          fill="url(#bracketTopBevel)"/>
+
+    <!-- Warm firelight ONLY on the inner-facing concave bevels -->
+    <path d="M342.45 207.55 L390.91 256 L342.45 304.45 L350 311 L399 256 L350 201 Z"
+          fill="url(#firelightBevel)"/>
+
+    <!-- Smooth feathered warm firelight wrapping onto the fire-facing side of the rounded tips -->
+    <path d="M354 184 L336 196 L336 211 L350 206 Z" fill="url(#firelightTipFadeRT)"/>
+    <path d="M354 328 L336 316 L336 301 L350 306 Z" fill="url(#firelightTipFadeRB)"/>
+
+    <!-- Focused warm specular glint along inner chamfer ridge (exact mirror) -->
+    <path d="M343.6 206.4 L392.2 256 L343.6 305.6"
+          stroke="url(#firelightSpec)" stroke-width="2.4" stroke-linecap="butt" stroke-linejoin="miter"/>
+
+    <!-- Raised brushed metallic front face (exact mirror inset) -->
+    <path d="M359.21 190.79 A10.2 10.2 0 0 0 344.79 205.21 L395.57 256 L344.79 306.79 A10.2 10.2 0 0 0 359.21 321.21 L417.21 263.21 A10.2 10.2 0 0 0 417.21 248.79 Z"
+          fill="url(#bracketFace)"/>
+
+    <!-- Subtle cool brushed sheen on upper face -->
+    <path d="M359.21 190.79 A10.2 10.2 0 0 0 344.79 205.21 L395.57 256 L344.79 306.79 A10.2 10.2 0 0 0 359.21 321.21 L417.21 263.21 A10.2 10.2 0 0 0 417.21 248.79 Z"
+          fill="url(#bracketFaceSheen)"/>
+
+    <!-- Delicate warm firelight bounce kissing inner side of front face -->
+    <path d="M359.21 190.79 A10.2 10.2 0 0 0 344.79 205.21 L395.57 256 L344.79 306.79 A10.2 10.2 0 0 0 359.21 321.21 L417.21 263.21 A10.2 10.2 0 0 0 417.21 248.79 Z"
+          fill="url(#firelightBounce)"/>
+  </g>
+
+  <!-- ================= SCULPTED CRADLING LAYERED FLAME ================= -->
+  <g>
+    <!-- Layer 1: Left & right back flanking tongues (flowing tangentially into cradling petals) -->
+    <path d="M214 180
+             C209 202, 196 220, 187 240
+             C177 266, 178 302, 196 326
+             C210 342, 226 346, 244 346
+             C230 320, 224 282, 228 246
+             C231 222, 226 196, 214 180 Z"
+          fill="url(#flankLeftGrad)"/>
+
+    <path d="M304 194
+             C309 213, 318 225, 325 240
+             C335 266, 334 302, 316 326
+             C302 342, 286 346, 268 346
+             C282 320, 288 282, 284 248
+             C281 226, 290 208, 304 194 Z"
+          fill="url(#flankRightGrad)"/>
+
+    <!-- Layer 2: Main sweeping S-curve central flame body (tucked cleanly at y=346 behind cream core) -->
+    <path d="M242 138
+             C269 152, 287 180, 284 216
+             C302 236, 315 262, 314 294
+             C312 326, 288 346, 256 346
+             C224 346, 198 324, 198 288
+             C198 248, 222 220, 238 192
+             C249 173, 251 154, 242 138 Z"
+          fill="url(#mainFlame)"/>
+
+    <!-- Layer 3a: Translucent golden-amber S-ribbon hugging the left S-spine smoothly -->
+    <path d="M244 142
+             C264 166, 269 196, 257 226
+             C245 256, 254 282, 274 304
+             C286 318, 280 342, 256 346
+             C226 345, 203 324, 203 290
+             C203 252, 227 224, 241 196
+             C251 176, 252 157, 244 142 Z"
+          fill="url(#ribbonLeftS)"/>
+
+    <!-- Layer 3b: Translucent overlapping amber wave emerging smoothly tangent to the upper S-spine -->
+    <path d="M259 170
+             C269 196, 286 226, 301 254
+             C312 274, 312 298, 303 318
+             C293 336, 276 346, 256 346
+             C240 346, 228 334, 226 316
+             C224 292, 240 268, 252 242
+             C262 220, 265 194, 259 170 Z"
+          fill="url(#ribbonRightWave)"/>
+
+    <!-- Layer 4a: Inner multi-tongue luminous yellow flame (lyrical organic flame curls) -->
+    <path d="M260 224
+             C255 244, 262 264, 274 281
+             C277 273, 279 264, 280 256
+             C290 270, 294 288, 292 310
+             C290 332, 275 347, 256 347
+             C237 347, 220 332, 218 310
+             C216 289, 221 271, 228 258
+             C229 270, 234 280, 240 288
+             C236 263, 244 240, 260 224 Z"
+          fill="url(#innerYellowOuter)"/>
+
+    <!-- Layer 4b: Silky translucent inner yellow highlight veil -->
+    <path d="M259 230
+             C253 250, 261 270, 276 290
+             C284 303, 284 323, 275 336
+             C269 343, 262 347, 256 347
+             C243 347, 232 335, 230 317
+             C228 297, 238 280, 246 262
+             C251 250, 255 239, 259 230 Z"
+          fill="url(#innerYellowVeil)"/>
+
+    <!-- Layer 5: Luminous pale cream inner heart (clean uninterrupted glowing bottom arc at y=349) -->
+    <path d="M251 268
+             C264 283, 275 299, 275 320
+             C275 339, 267 349, 256 349
+             C245 349, 237 339, 237 320
+             C237 301, 247 286, 251 268 Z"
+          fill="url(#coreCreamHeart)"/>
+
+    <!-- Layer 6: Foreground cradling left petal ribbon (exact tangent entry at 187,240; sculpted split base) -->
+    <path d="M187 240
+             C177 266, 178 304, 196 329
+             C212 349, 236 355, 247 372
+             C250 354, 246 339, 232 325
+             C210 305, 192 278, 187 240 Z"
+          fill="url(#cradleLeft)"/>
+
+    <!-- Layer 7: Foreground cradling right petal ribbon (exact mirror split base) -->
+    <path d="M325 240
+             C335 266, 334 304, 316 329
+             C300 349, 276 355, 265 372
+             C262 354, 266 339, 280 325
+             C302 305, 320 278, 325 240 Z"
+          fill="url(#cradleRight)"/>
+
+    <!-- Tapered sunlit inner ridge ribbons along both cradling petals -->
+    <path d="M187 240
+             C192 278, 210 305, 232 325
+             C244 337, 249 349, 247 368
+             C247 352, 242 340, 230 328
+             C207 308, 189 280, 187 240 Z"
+          fill="url(#cradleRim)"/>
+    <path d="M325 240
+             C320 278, 302 305, 280 325
+             C268 337, 263 349, 265 368
+             C265 352, 270 340, 282 328
+             C305 308, 323 280, 325 240 Z"
+          fill="url(#cradleRim)"/>
+  </g>
+</svg>
